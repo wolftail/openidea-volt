@@ -67,7 +67,7 @@ Unclosed `block`/`if`, an unexpected `endfor` and an unclosed `{{` are underline
 
 ### Download
 
-- **Signed package (recommended):** [voltlang.volt-0.2.0.oiplugin](https://github.com/wolftail/openidea-volt/releases/download/v0.2.0/voltlang.volt-0.2.0.oiplugin)
+- **Signed package (recommended):** [voltlang.volt-0.2.1.oiplugin](https://github.com/wolftail/openidea-volt/releases/download/v0.2.1/voltlang.volt-0.2.1.oiplugin)
 - **GitHub Actions build (unsigned):** download the `voltlang.volt` artifact from the latest [Build plugin](https://github.com/wolftail/openidea-volt/actions/workflows/build-plugin.yml) run. Artifacts require a GitHub login; unzip it to get `voltlang.volt-<version>-unsigned.oiplugin`.
 
 The signed package is signed by the publisher key `voltlang` and is recommended for both marketplace and manual installation. The Actions build is useful for verifying that the public source builds independently; OpenIDEA warns that the package is unsigned.
@@ -80,7 +80,7 @@ Requires **OpenIDEA 0.1.57 or newer** (Plugin API 1.20).
 
 1. Open **Settings › Plugins**.
 2. Open the gear menu and choose **Install from Plugin Package File…**.
-3. Select `voltlang.volt-0.2.0.oiplugin`.
+3. Select `voltlang.volt-0.2.1.oiplugin`.
 4. If OpenIDEA asks for permissions, accept. The plugin does not read or write project files; it only processes text passed to its editor providers, so it requests no capabilities.
 
 You can also install an unpacked folder: gear menu › **Install Plugin from Disk…**, then choose the directory containing `plugin.toml`.
@@ -134,7 +134,7 @@ With the official tool installed:
 # available in the OpenIDEA release assets.
 cargo install --locked --git https://github.com/l0ng-ai/openidea --tag v0.1.57 ide-host --bin openidea-plugin
 openidea-plugin build
-openidea-plugin pack . --key publisher.key --publisher voltlang --out voltlang.volt-0.2.0.oiplugin
+openidea-plugin pack . --key publisher.key --publisher voltlang --out voltlang.volt-0.2.1.oiplugin
 ```
 
 `engines.openidea = "^1.20"` in `plugin.toml` corresponds to SDK tag `v0.1.57`. To support an older OpenIDEA release, lower both `engines.openidea` and the SDK tag in `Cargo.toml`.
@@ -235,7 +235,7 @@ This project is not affiliated with the Phalcon project. Volt is Phalcon's templ
 
 ### 下载
 
-- **签名安装包（推荐）**：[voltlang.volt-0.2.0.oiplugin](https://github.com/wolftail/openidea-volt/releases/download/v0.2.0/voltlang.volt-0.2.0.oiplugin)
+- **签名安装包（推荐）**：[voltlang.volt-0.2.1.oiplugin](https://github.com/wolftail/openidea-volt/releases/download/v0.2.1/voltlang.volt-0.2.1.oiplugin)
 - **GitHub 自动构建产物（未签名）**：在 [Build plugin](https://github.com/wolftail/openidea-volt/actions/workflows/build-plugin.yml) 的最近一次运行中下载 `voltlang.volt` artifact；artifacts 需要登录 GitHub，解压后得到 `voltlang.volt-<version>-unsigned.oiplugin`。
 
 签名包由发布者密钥 `voltlang` 签名，市场安装和手动安装都推荐使用它。自动构建产物适合验证 GitHub 上的源码能否独立构建，安装时 IDE 会提示包未签名。
@@ -248,7 +248,7 @@ This project is not affiliated with the Phalcon project. Volt is Phalcon's templ
 
 1. 打开 **设置 › 插件**。
 2. 点击齿轮菜单，选择 **从插件包文件安装…**。
-3. 选择 `voltlang.volt-0.2.0.oiplugin`。
+3. 选择 `voltlang.volt-0.2.1.oiplugin`。
 4. 如果 OpenIDEA 询问权限，按提示允许。插件本身不读写项目文件，只处理编辑器中的文本，因此不需要额外能力。
 
 也可以直接安装解开的文件夹：齿轮菜单 › **从磁盘安装插件…**，选择包含 `plugin.toml` 的目录。
@@ -300,7 +300,7 @@ cp target/wasm32-wasip2/release/openidea_plugin_volt.wasm dist/plugin.wasm
 ```sh
 cargo install --locked --git https://github.com/l0ng-ai/openidea --tag v0.1.57 ide-host --bin openidea-plugin
 openidea-plugin build
-openidea-plugin pack . --key publisher.key --publisher voltlang --out voltlang.volt-0.2.0.oiplugin
+openidea-plugin pack . --key publisher.key --publisher voltlang --out voltlang.volt-0.2.1.oiplugin
 ```
 
 `plugin.toml` 中的 `engines.openidea = "^1.20"` 与 SDK 标签 `v0.1.57` 对应。如果面向更旧的 OpenIDEA，请同时降低 `engines.openidea` 和 `Cargo.toml` 中的 SDK 标签。

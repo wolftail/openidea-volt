@@ -372,7 +372,10 @@ fn brackets(text: &str, lexed: &Lexed) -> Vec<Finding> {
                     i += 1;
                     while i < end && bytes[i] != quote {
                         if bytes[i] == b'\\' {
-                            i += 2;
+                            i += 1;
+                            if i < end {
+                                i += text[i..].chars().next().map_or(1, char::len_utf8);
+                            }
                         } else if bytes[i] == b'\n' {
                             break;
                         } else {

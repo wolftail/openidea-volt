@@ -277,6 +277,28 @@ mod tests {
     }
 
     #[test]
+    fn editor_providers_survive_escaped_unicode_and_truncated_strings() {
+        let texts = [
+            r"{{ 'C:\目录\index.volt' }}",
+            r"<script>const p = 'C:\目录\index.volt';</script>",
+            r"<style>p::after { content: 'C:\目录'; }</style>",
+            "{{ 'trailing\\",
+            "{% if 'abc %}x{% endif %}",
+        ];
+        let mut volt = Volt;
+        for text in texts {
+            let _ = volt.highlights("volt", text);
+            let doc = Document {
+                path: "/project/views/index.volt".into(),
+                language: "volt".into(),
+                version: 1,
+                text: text.into(),
+            };
+            let _ = volt.diagnostics(&doc);
+        }
+    }
+
+    #[test]
     fn syntax_rejects_other_languages() {
         let mut volt = Volt;
         assert!(volt.highlights("php", "{% if a %}").is_empty());

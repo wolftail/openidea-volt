@@ -482,12 +482,23 @@ impl Lexer<'_> {
         i
     }
 
+    /// Skip a backslash and one complete following Unicode scalar value.
+    /// The escaped character may be multi-byte UTF-8, so advancing two bytes
+    /// would leave `i` inside a character and make the next slice panic.
+    fn skip_escape(&self, at: usize, end: usize) -> usize {
+        let mut i = at + 1;
+        if i < end {
+            i += self.char_len(i);
+        }
+        i.min(end)
+    }
+
     fn string_end(&self, start: usize) -> (usize, bool) {
         let quote = self.bytes[start];
         let mut i = start + 1;
         while i < self.bytes.len() {
             match self.bytes[i] {
-                b'\\' => i = (i + 2).min(self.bytes.len()),
+                b'\\' => i = self.skip_escape(i, self.bytes.len()),
                 b'\n' => return (i, false),
                 c if c == quote => return (i + 1, true),
                 _ => i += self.char_len(i),
@@ -578,7 +589,7 @@ impl Lexer<'_> {
             let mut j = i + 1;
             while j < end {
                 if self.bytes[j] == b'\\' {
-                    j = (j + 2).min(end);
+                    j = self.skip_escape(j, end);
                 } else if self.bytes[j] == quote {
                     j += 1;
                     break;
@@ -638,7 +649,7 @@ impl Lexer<'_> {
             let mut j = i + 1;
             while j < end {
                 if self.bytes[j] == b'\\' {
-                    j = (j + 2).min(end);
+                    j = self.skip_escape(j, end);
                 } else if self.bytes[j] == quote {
                     j += 1;
                     break;
@@ -877,6 +888,19 @@ mod tests {
             && text.is_char_boundary(t.range.start)
             && text.is_char_boundary(t.range.end)));
         assert!(lexed.tokens.iter().all(|t| t.range.end <= text.len()));
+    }
+
+    #[test]
+    fn handles_escaped_unicode_and_truncated_strings() {
+        for text in [
+            r"{{ 'C:\目录\index.volt' }}",
+            r"<script>const p = 'C:\目录\index.volt';</script>",
+            r"<style>p::after { content: 'C:\目录'; }</style>",
+            "{{ 'trailing\\",
+            "{% if 'abc %}x{% endif %}",
+        ] {
+            let _ = lex(text);
+        }
     }
 
     #[test]

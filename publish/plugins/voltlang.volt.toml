@@ -15,3 +15,8 @@ sha256 = "fba4d4757a269d49c6ee61edbdf657e4eeba421e1a2e71d5c38e385e31eeb2de"
 version = "0.2.0"
 package = "https://github.com/wolftail/openidea-volt/releases/download/v0.2.0/voltlang.volt-0.2.0.oiplugin"
 sha256 = "0b6721d0824e649e7a884037d4ccd9cdeb6b99b9b21a07152a75f2730772d02d"
+
+[[versions]]
+version = "0.2.1"
+package = "https://github.com/wolftail/openidea-volt/releases/download/v0.2.1/voltlang.volt-0.2.1.oiplugin"
+sha256 = "c5891f5e78b11927da7de68e6b79841f76df4149299f1f4bcb85e8313fa40948"
