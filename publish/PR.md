@@ -2,7 +2,7 @@
 
 **Plugin:** `voltlang.volt`
 **Source:** https://github.com/wolftail/openidea-volt
-**What changed:** first release, plus 0.1.1 with a fully bilingual README inside the package. Phalcon Volt language support: `.volt` detection, syntax highlighting for Volt and HTML, structure view, folding, tag/filter/function/variable completion, hover documentation, diagnostics for unclosed/mismatched tags, delimiters, strings and brackets, and quick fixes that insert missing end tags.
+**What changed:** first release, 0.1.1 with a fully bilingual README inside the package, and 0.2.0 which highlights JavaScript in `<script>` and CSS in `<style>` (keywords, strings, comments, numbers and CSS properties). Phalcon Volt language support: `.volt` detection, syntax highlighting for Volt and HTML, structure view, folding, tag/filter/function/variable completion, hover documentation, diagnostics for unclosed/mismatched tags, delimiters, strings and brackets, and quick fixes that insert missing end tags.
 
 The plugin requests no capabilities. It only reads the document passed to its editor providers; it does not read project files, run processes, or use the network.
 
