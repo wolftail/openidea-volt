@@ -1,0 +1,35 @@
+id = "voltlang.volt"
+name = "Volt"
+version = "0.1.0"
+description = "Phalcon Volt 模板支持：Volt + HTML 语法高亮、结构视图、代码折叠、标签/过滤器/函数/变量补全、悬停文档、结构错误诊断和快速修复。"
+authors = ["Volt plugin contributors"]
+license = "MIT"
+change-notes = """\
+0.1.0：首个版本。识别 .volt 文件；高亮 Volt 标签、表达式、注释与周围的 HTML；结构视图显示 block 与 macro；折叠标签对和多行注释；
+补全标签、结束标签、过滤器、函数、变量与常量；悬停查看标签/过滤器/函数说明；检查未闭合/多余的结束标签、未闭合的定界符、字符串和括号，
+并可一键插入缺失的结束标签。"""
+categories = ["languages"]
+icon = "icon.svg"
+engines.openidea = "^1.20"
+
+# 高亮、结构和折叠由这个 WASM 组件的 syntax-provider 提供；
+# 打开第一个 .volt 文件时加载。
+wasm = "dist/plugin.wasm"
+activation = ["on-language:volt"]
+
+[[contributes.languages]]
+path = "languages/volt.toml"
+
+[[contributes.providers]]
+kinds = ["completion", "hover", "diagnostics", "code-actions"]
+languages = ["volt"]
+
+[[contributes.snippets]]
+language = "volt"
+path = "snippets/volt.json"
+
+[[contributes.fileIcons]]
+id = "volt"
+patterns = ["*.volt"]
+icon = "icons/volt.svg"
+iconDark = "icons/volt_dark.svg"

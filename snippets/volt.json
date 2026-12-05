@@ -1,0 +1,133 @@
+{
+  "Volt: if": {
+    "prefix": [
+      "vif"
+    ],
+    "body": [
+      "{% if ${1:condition} %}",
+      "\t$0",
+      "{% endif %}"
+    ],
+    "description": "Volt 条件块"
+  },
+  "Volt: if / else": {
+    "prefix": [
+      "vife"
+    ],
+    "body": [
+      "{% if ${1:condition} %}",
+      "\t$0",
+      "{% else %}",
+      "\t",
+      "{% endif %}"
+    ],
+    "description": "Volt 条件块（带 else）"
+  },
+  "Volt: for": {
+    "prefix": [
+      "vfor"
+    ],
+    "body": [
+      "{% for ${1:item} in ${2:items} %}",
+      "\t$0",
+      "{% endfor %}"
+    ],
+    "description": "Volt 循环"
+  },
+  "Volt: block": {
+    "prefix": [
+      "vblock"
+    ],
+    "body": [
+      "{% block ${1:name} %}",
+      "\t$0",
+      "{% endblock %}"
+    ],
+    "description": "Volt 模板块"
+  },
+  "Volt: extends": {
+    "prefix": [
+      "vext"
+    ],
+    "body": [
+      "{% extends \"${1:layout.volt}\" %}"
+    ],
+    "description": "继承布局模板"
+  },
+  "Volt: include": {
+    "prefix": [
+      "vinc"
+    ],
+    "body": [
+      "{% include \"${1:partial.volt}\" %}"
+    ],
+    "description": "包含另一模板"
+  },
+  "Volt: set": {
+    "prefix": [
+      "vset"
+    ],
+    "body": [
+      "{% set ${1:name} = ${2:value} %}"
+    ],
+    "description": "定义模板变量"
+  },
+  "Volt: macro": {
+    "prefix": [
+      "vmacro"
+    ],
+    "body": [
+      "{% macro ${1:name}(${2:arguments}) %}",
+      "\t$0",
+      "{% endmacro %}"
+    ],
+    "description": "定义宏"
+  },
+  "Volt: cache": {
+    "prefix": [
+      "vcache"
+    ],
+    "body": [
+      "{% cache \"${1:key}\" %}",
+      "\t$0",
+      "{% endcache %}"
+    ],
+    "description": "缓存片段"
+  },
+  "Volt: switch": {
+    "prefix": [
+      "vswitch"
+    ],
+    "body": [
+      "{% switch ${1:value} %}",
+      "\t{% case ${2:one} %}",
+      "\t\t$0",
+      "\t{% default %}",
+      "\t\t",
+      "{% endswitch %}"
+    ],
+    "description": "Volt switch"
+  },
+  "Volt: autoescape": {
+    "prefix": [
+      "vaes"
+    ],
+    "body": [
+      "{% autoescape ${1:true} %}",
+      "\t$0",
+      "{% endautoescape %}"
+    ],
+    "description": "自动转义块"
+  },
+  "Volt: verbatim": {
+    "prefix": [
+      "vverb"
+    ],
+    "body": [
+      "{% verbatim %}",
+      "$0",
+      "{% endverbatim %}"
+    ],
+    "description": "不解析的原始内容"
+  }
+}

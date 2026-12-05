@@ -1,0 +1,5 @@
+id = "volt"
+name = "Volt"
+extensions = ["volt"]
+block-comment = ["{#", "#}"]
+indent = { tab-size = 4, insert-spaces = true }
