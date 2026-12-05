@@ -10,7 +10,7 @@ DEST="$PLUGINS/dev/voltlang.volt"
 
 mkdir -p "$DEST"
 # Do not delete DEST first: OpenIDEA may have files from it open.
-rsync -a --exclude target --exclude .git --exclude '*.oiplugin' ./ "$DEST/"
+rsync -a --exclude target --exclude .git --exclude '*.oiplugin' --exclude .gh --exclude .tools ./ "$DEST/"
 
 python3 - "$PLUGINS" "$DEST" <<'PY'
 import json, pathlib, sys
