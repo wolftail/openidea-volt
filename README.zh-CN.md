@@ -1,6 +1,6 @@
 # Volt for OpenIDEA
 
-[English](README.md) | **简体中文**
+[English](https://github.com/wolftail/openidea-volt/blob/main/README.md) | **简体中文**
 
 [![Build plugin](https://github.com/wolftail/openidea-volt/actions/workflows/build-plugin.yml/badge.svg)](https://github.com/wolftail/openidea-volt/actions/workflows/build-plugin.yml)
 
