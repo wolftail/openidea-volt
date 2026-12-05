@@ -34,6 +34,13 @@ pub const EXPR_KEYWORDS: &[&str] = &["and", "in", "is", "not", "or", "with"];
 
 pub const CONSTANTS: &[&str] = &["true", "false", "null", "TRUE", "FALSE", "NULL"];
 
+const JS_KEYWORDS: &[&str] = &[
+    "as", "async", "await", "break", "case", "catch", "class", "const", "continue", "debugger", "default",
+    "delete", "do", "else", "export", "extends", "finally", "for", "from", "function", "get", "if", "import",
+    "in", "instanceof", "let", "new", "of", "return", "set", "static", "super", "switch", "this", "throw", "try",
+    "typeof", "var", "void", "while", "with", "yield",
+];
+
 /// All tags understood by this plugin. Custom Volt extensions may add more,
 /// so unknown tags are reported as hints rather than errors.
 pub const KNOWN_TAGS: &[&str] = &[
@@ -180,7 +187,8 @@ impl Lexer<'_> {
     /// `<tag attr="value">`, including Volt code in attribute values.
     fn element(&mut self, start: usize) -> usize {
         let mut i = start + 1;
-        if self.bytes.get(i) == Some(&b'/') {
+        let closing = self.bytes.get(i) == Some(&b'/');
+        if closing {
             i += 1;
         }
 
@@ -208,6 +216,7 @@ impl Lexer<'_> {
             self.push(start..start + 1, Highlight::Punctuation);
             return start + 1;
         }
+        let element_name = self.text[name_start..i].to_ascii_lowercase();
         self.push(start..i, Highlight::Tag);
 
         while i < self.bytes.len() {
@@ -221,6 +230,12 @@ impl Lexer<'_> {
                 let b = self.bytes[i];
                 if b == b'>' {
                     self.push(i..i + 1, Highlight::Tag);
+                    let content_start = i + 1;
+                    if !closing && matches!(element_name.as_str(), "script" | "style") {
+                        let close = self.find_closing_tag(content_start, &element_name).unwrap_or(self.bytes.len());
+                        self.embedded(content_start, close, &element_name);
+                        return close;
+                    }
                     return i + 1;
                 }
                 if self.at(i, "/>") {
@@ -481,6 +496,204 @@ impl Lexer<'_> {
         (i, false)
     }
 
+    /// Start of the matching `</name>` after `from`, case-insensitively.
+    fn find_closing_tag(&self, from: usize, name: &str) -> Option<usize> {
+        let needle = format!("</{name}");
+        let bytes = self.bytes;
+        let mut i = from;
+        while i + needle.len() <= bytes.len() {
+            if bytes[i..i + needle.len()].eq_ignore_ascii_case(needle.as_bytes()) {
+                let mut after = i + needle.len();
+                while bytes.get(after).is_some_and(u8::is_ascii_whitespace) {
+                    after += 1;
+                }
+                if bytes.get(after) == Some(&b'>') {
+                    return Some(i);
+                }
+            }
+            i += 1;
+        }
+        None
+    }
+
+    /// Tokenize a `<script>` or `<style>` body, leaving Volt regions to `code`.
+    fn embedded(&mut self, start: usize, end: usize, language: &str) {
+        let mut i = start;
+        let mut previous = None;
+        while i < end {
+            if self.at(i, OPEN_COMMENT) {
+                i = self.comment(i).min(end);
+                previous = Some(b'}');
+                continue;
+            }
+            if self.at(i, OPEN_TAG) {
+                i = self.code(i, true).min(end);
+                previous = Some(b'}');
+                continue;
+            }
+            if self.at(i, OPEN_EXPR) {
+                i = self.code(i, false).min(end);
+                previous = Some(b'}');
+                continue;
+            }
+            if self.bytes[i].is_ascii_whitespace() {
+                i += self.char_len(i).min(end - i);
+                continue;
+            }
+            let token_start = i;
+            let (next, kind) = if language == "script" {
+                self.js_lexeme(i, end, previous)
+            } else {
+                self.css_lexeme(i, end, previous)
+            };
+            i = next.max(i + 1).min(end);
+            if let Some(kind) = kind {
+                self.push(token_start..i, kind);
+            }
+            previous = Some(self.bytes[i.saturating_sub(1)]);
+        }
+    }
+
+    fn js_lexeme(&self, i: usize, end: usize, previous: Option<u8>) -> (usize, Option<Highlight>) {
+        let b = self.bytes[i];
+        if b == b'/' && self.bytes.get(i + 1) == Some(&b'/') {
+            let mut j = i + 2;
+            while j < end && self.bytes[j] != b'\n' {
+                j += self.char_len(j);
+            }
+            return (j, Some(Highlight::Comment));
+        }
+        if b == b'/' && self.bytes.get(i + 1) == Some(&b'*') {
+            let mut j = i + 2;
+            while j < end && !(self.bytes[j] == b'*' && self.bytes.get(j + 1) == Some(&b'/')) {
+                j += self.char_len(j);
+            }
+            if j < end {
+                j += 2;
+            }
+            return (j, Some(Highlight::Comment));
+        }
+        if matches!(b, b'\'' | b'"' | b'`') {
+            let quote = b;
+            let mut j = i + 1;
+            while j < end {
+                if self.bytes[j] == b'\\' {
+                    j = (j + 2).min(end);
+                } else if self.bytes[j] == quote {
+                    j += 1;
+                    break;
+                } else {
+                    j += self.char_len(j);
+                }
+            }
+            return (j, Some(Highlight::String));
+        }
+        if b.is_ascii_digit() {
+            let mut j = i;
+            while j < end && (self.bytes[j].is_ascii_alphanumeric() || matches!(self.bytes[j], b'.' | b'_')) {
+                j += 1;
+            }
+            return (j, Some(Highlight::Number));
+        }
+        if is_ident_start(b) || b >= 0x80 {
+            let mut j = i;
+            while j < end && (is_ident(self.bytes[j]) || self.bytes[j] >= 0x80) {
+                j += self.char_len(j);
+            }
+            let word = &self.text[i..j];
+            let next = self.text[j..end].trim_start().bytes().next();
+            let kind = if JS_KEYWORDS.contains(&word) {
+                Highlight::Keyword
+            } else if matches!(word, "true" | "false" | "null" | "undefined" | "NaN" | "Infinity") {
+                Highlight::Constant
+            } else if previous == Some(b'.') {
+                if next == Some(b'(') { Highlight::FunctionCall } else { Highlight::Property }
+            } else if next == Some(b'(') {
+                Highlight::FunctionCall
+            } else {
+                Highlight::Variable
+            };
+            return (j, Some(kind));
+        }
+        if matches!(b, b'(' | b')' | b'[' | b']' | b'{' | b'}' | b',' | b'.' | b';' | b':') {
+            return (i + 1, Some(Highlight::Punctuation));
+        }
+        (i + 1, Some(Highlight::Operator))
+    }
+
+    fn css_lexeme(&self, i: usize, end: usize, previous: Option<u8>) -> (usize, Option<Highlight>) {
+        let b = self.bytes[i];
+        if b == b'/' && self.bytes.get(i + 1) == Some(&b'*') {
+            let mut j = i + 2;
+            while j < end && !(self.bytes[j] == b'*' && self.bytes.get(j + 1) == Some(&b'/')) {
+                j += self.char_len(j);
+            }
+            if j < end {
+                j += 2;
+            }
+            return (j, Some(Highlight::Comment));
+        }
+        if matches!(b, b'\'' | b'"') {
+            let quote = b;
+            let mut j = i + 1;
+            while j < end {
+                if self.bytes[j] == b'\\' {
+                    j = (j + 2).min(end);
+                } else if self.bytes[j] == quote {
+                    j += 1;
+                    break;
+                } else {
+                    j += self.char_len(j);
+                }
+            }
+            return (j, Some(Highlight::String));
+        }
+        if b == b'#' {
+            let mut j = i + 1;
+            while j < end && self.bytes[j].is_ascii_hexdigit() {
+                j += 1;
+            }
+            if j > i + 1 {
+                return (j, Some(Highlight::Number));
+            }
+        }
+        if b == b'@' {
+            let mut j = i + 1;
+            while j < end && (is_ident(self.bytes[j]) || self.bytes[j] == b'-') {
+                j += 1;
+            }
+            return (j, Some(Highlight::Keyword));
+        }
+        if b.is_ascii_digit() || (b == b'.' && self.bytes.get(i + 1).is_some_and(u8::is_ascii_digit)) {
+            let mut j = i;
+            while j < end && (self.bytes[j].is_ascii_alphanumeric() || matches!(self.bytes[j], b'.' | b'%' | b'_')) {
+                j += 1;
+            }
+            return (j, Some(Highlight::Number));
+        }
+        if is_ident_start(b) || b >= 0x80 {
+            let mut j = i;
+            while j < end && (is_ident(self.bytes[j]) || self.bytes[j] == b'-' || self.bytes[j] >= 0x80) {
+                j += self.char_len(j);
+            }
+            let next = self.text[j..end].trim_start().bytes().next();
+            let previous = previous;
+            let kind = if next == Some(b':') && !self.text[j..end].trim_start().starts_with("::") {
+                Highlight::Property
+            } else if next == Some(b'(') {
+                Highlight::FunctionCall
+            } else {
+                let _ = previous;
+                Highlight::Variable
+            };
+            return (j, Some(kind));
+        }
+        if matches!(b, b'(' | b')' | b'[' | b']' | b'{' | b'}' | b',' | b'.' | b';' | b':') {
+            return (i + 1, Some(Highlight::Punctuation));
+        }
+        (i + 1, Some(Highlight::Operator))
+    }
+
     fn number_end(&self, from: usize) -> usize {
         let mut i = from;
         if self.bytes[i..].starts_with(b"0x") || self.bytes[i..].starts_with(b"0X") {
@@ -577,6 +790,10 @@ fn is_ident_start(b: u8) -> bool {
     b.is_ascii_alphabetic() || b == b'_'
 }
 
+fn is_ident(b: u8) -> bool {
+    b.is_ascii_alphanumeric() || b == b'_'
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -660,6 +877,17 @@ mod tests {
             && text.is_char_boundary(t.range.start)
             && text.is_char_boundary(t.range.end)));
         assert!(lexed.tokens.iter().all(|t| t.range.end <= text.len()));
+    }
+
+    #[test]
+    fn lexes_javascript_and_css_bodies() {
+        let text = "<script>const n = 1; document.querySelectorAll('.card');</script><style>.cards { display: grid; }</style>";
+        let found = kinds(text);
+        assert!(found.iter().any(|(s, k)| s == "const" && *k == Highlight::Keyword));
+        assert!(found.iter().any(|(s, k)| s == "1" && *k == Highlight::Number));
+        assert!(found.iter().any(|(s, k)| s == "'.card'" && *k == Highlight::String));
+        assert!(found.iter().any(|(s, k)| s == "display" && *k == Highlight::Property));
+        assert!(found.iter().any(|(s, k)| s == "grid" && *k == Highlight::Variable));
     }
 
     #[test]

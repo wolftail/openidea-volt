@@ -17,6 +17,18 @@
         <p>暂无内容</p>
     {% endif %}
 
+    <script>
+        const cards = document.querySelectorAll('.card');
+        cards.forEach((card) => {
+            card.addEventListener('click', () => card.classList.toggle('selected'));
+        });
+    </script>
+
+    <style>
+        .cards { display: grid; gap: 1rem; }
+        .card.selected { outline: 2px solid #38bdf8; }
+    </style>
+
     {% cache "sidebar" %}
         {% include "partials/sidebar.volt" %}
     {% endcache %}

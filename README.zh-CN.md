@@ -13,6 +13,7 @@
 ### 语法高亮
 
 - Volt 定界符、标签名、表达式、注释、字符串、数字、运算符、变量、属性、过滤器与函数调用。
+- `<script>` 内的 JavaScript 和 `<style>` 内的 CSS 由插件自己的轻量词法器着色，包含带 Volt 表达式的脚本块。
 - 周围的 HTML：标签名、属性名、属性值、HTML 注释。
 - `{% verbatim %}…{% endverbatim %}` 内部不再按 Volt 解析（同时兼容旧式 `{% raw %}`）。
 - 支持 `{%- … -%}` / `{{- … -}}` 空白控制写法。
@@ -62,7 +63,7 @@
 
 ## 下载
 
-- **签名安装包（推荐）**：[voltlang.volt-0.1.1.oiplugin](https://github.com/wolftail/openidea-volt/releases/download/v0.1.1/voltlang.volt-0.1.1.oiplugin)
+- **签名安装包（推荐）**：[voltlang.volt-0.2.0.oiplugin](https://github.com/wolftail/openidea-volt/releases/download/v0.2.0/voltlang.volt-0.2.0.oiplugin)
 - **GitHub 自动构建产物（未签名）**：在 [Build plugin](https://github.com/wolftail/openidea-volt/actions/workflows/build-plugin.yml) 的最近一次运行中下载 `voltlang.volt` artifact；artifacts 需要登录 GitHub，解压后得到 `voltlang.volt-<version>-unsigned.oiplugin`。
 
 签名包由发布者密钥 `voltlang` 签名，市场安装和手动安装都推荐使用它。自动构建产物适合验证 GitHub 上的源码能否独立构建，安装时 IDE 会提示包未签名。
@@ -75,7 +76,7 @@
 
 1. 打开 **设置 › 插件**。
 2. 点击齿轮菜单，选择 **从插件包文件安装…**。
-3. 选择 `voltlang.volt-0.1.1.oiplugin`。
+3. 选择 `voltlang.volt-0.2.0.oiplugin`。
 4. 如果 OpenIDEA 询问权限，按提示允许。插件本身不读写项目文件，只处理编辑器中的文本，因此不需要额外能力。
 
 也可以直接安装解开的文件夹：齿轮菜单 › **从磁盘安装插件…**，选择包含 `plugin.toml` 的目录。
@@ -127,7 +128,7 @@ cp target/wasm32-wasip2/release/openidea_plugin_volt.wasm dist/plugin.wasm
 ```sh
 cargo install --locked --git https://github.com/l0ng-ai/openidea --tag v0.1.57 ide-host --bin openidea-plugin
 openidea-plugin build
-openidea-plugin pack . --key publisher.key --publisher voltlang --out voltlang.volt-0.1.1.oiplugin
+openidea-plugin pack . --key publisher.key --publisher voltlang --out voltlang.volt-0.2.0.oiplugin
 ```
 
 `plugin.toml` 中的 `engines.openidea = "^1.20"` 与 SDK 标签 `v0.1.57` 对应。如果面向更旧的 OpenIDEA，请同时降低 `engines.openidea` 和 `Cargo.toml` 中的 SDK 标签。
@@ -153,7 +154,7 @@ samples/               # 示例模板
 - `include` / `extends` 的模板名目前不做跳转，也不会去读项目文件。
 - 表达式只做词法级检查，不做类型检查或语义分析；`{% set %}` 的变量在整篇文档中可见，不区分严格作用域。
 - 按 Phalcon 5.24 的标签集合校验；`{% cache %}` 仍作为兼容标签保留，`{% filter %}`、`{% while %}` 等 Twig 标签不会被建议。
-- HTML 高亮是轻量级的，不构建 DOM；`<script>` / `<style>` 内容按普通 HTML 处理，不注入 JavaScript/CSS 语言。
+- HTML 高亮是轻量级的，不构建 DOM。JavaScript/CSS 高亮是词法级的（关键字、字符串、注释、数字、CSS 属性），覆盖 `<script>` / `<style>` 内容，不处理内联 `style` 或事件属性。
 - 极长的文件（超过 256 KiB）会跳过语法 token/结构视图，超过 1 MiB 会跳过诊断，以保证编辑流畅。
 
 ## 许可证

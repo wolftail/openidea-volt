@@ -17,6 +17,7 @@ The plugin is written in Rust and compiled to a sandboxed WebAssembly component.
 #### Syntax highlighting
 
 - Volt delimiters, tag names, expressions, comments, strings, numbers, operators, variables, properties, filters and function calls.
+- Embedded JavaScript in `<script>` and CSS in `<style>` are highlighted by the plugin's own lightweight lexers, including blocks that contain Volt expressions.
 - The surrounding HTML: tag names, attribute names, attribute values and HTML comments.
 - `{% verbatim %}…{% endverbatim %}` content is not parsed as Volt (legacy `{% raw %}` is also accepted).
 - Whitespace-control forms such as `{%- … -%}` and `{{- … -}}`.
@@ -66,7 +67,7 @@ Unclosed `block`/`if`, an unexpected `endfor` and an unclosed `{{` are underline
 
 ### Download
 
-- **Signed package (recommended):** [voltlang.volt-0.1.1.oiplugin](https://github.com/wolftail/openidea-volt/releases/download/v0.1.1/voltlang.volt-0.1.1.oiplugin)
+- **Signed package (recommended):** [voltlang.volt-0.2.0.oiplugin](https://github.com/wolftail/openidea-volt/releases/download/v0.2.0/voltlang.volt-0.2.0.oiplugin)
 - **GitHub Actions build (unsigned):** download the `voltlang.volt` artifact from the latest [Build plugin](https://github.com/wolftail/openidea-volt/actions/workflows/build-plugin.yml) run. Artifacts require a GitHub login; unzip it to get `voltlang.volt-<version>-unsigned.oiplugin`.
 
 The signed package is signed by the publisher key `voltlang` and is recommended for both marketplace and manual installation. The Actions build is useful for verifying that the public source builds independently; OpenIDEA warns that the package is unsigned.
@@ -79,7 +80,7 @@ Requires **OpenIDEA 0.1.57 or newer** (Plugin API 1.20).
 
 1. Open **Settings › Plugins**.
 2. Open the gear menu and choose **Install from Plugin Package File…**.
-3. Select `voltlang.volt-0.1.1.oiplugin`.
+3. Select `voltlang.volt-0.2.0.oiplugin`.
 4. If OpenIDEA asks for permissions, accept. The plugin does not read or write project files; it only processes text passed to its editor providers, so it requests no capabilities.
 
 You can also install an unpacked folder: gear menu › **Install Plugin from Disk…**, then choose the directory containing `plugin.toml`.
@@ -133,7 +134,7 @@ With the official tool installed:
 # available in the OpenIDEA release assets.
 cargo install --locked --git https://github.com/l0ng-ai/openidea --tag v0.1.57 ide-host --bin openidea-plugin
 openidea-plugin build
-openidea-plugin pack . --key publisher.key --publisher voltlang --out voltlang.volt-0.1.1.oiplugin
+openidea-plugin pack . --key publisher.key --publisher voltlang --out voltlang.volt-0.2.0.oiplugin
 ```
 
 `engines.openidea = "^1.20"` in `plugin.toml` corresponds to SDK tag `v0.1.57`. To support an older OpenIDEA release, lower both `engines.openidea` and the SDK tag in `Cargo.toml`.
@@ -159,7 +160,7 @@ samples/               # example templates
 - Template names in `include` / `extends` are not navigable, and project files are not read.
 - Expressions are checked lexically only; there is no type checking or semantic analysis. Variables introduced by `{% set %}` are visible throughout the document, without strict scoping.
 - The tag set follows Phalcon 5.24. `{% cache %}` is kept as a compatible tag; Twig tags such as `{% filter %}` and `{% while %}` are not suggested.
-- HTML highlighting is lightweight and does not build a DOM; `<script>` / `<style>` content is treated as ordinary HTML rather than injected JavaScript/CSS.
+- HTML highlighting is lightweight and does not build a DOM. JavaScript/CSS highlighting is lexical (keywords, strings, comments, numbers, CSS properties) and covers `<script>` / `<style>` bodies, not inline `style` or event-handler attributes.
 - Very large documents (over 256 KiB) skip syntax tokens and the structure view, and files over 1 MiB skip diagnostics, to keep editing responsive.
 - Diagnostic messages, quick-fix titles and hover descriptions are currently in Chinese; rule codes and documentation links are language-neutral.
 
@@ -184,6 +185,7 @@ This project is not affiliated with the Phalcon project. Volt is Phalcon's templ
 #### 语法高亮
 
 - Volt 定界符、标签名、表达式、注释、字符串、数字、运算符、变量、属性、过滤器与函数调用。
+- `<script>` 内的 JavaScript 和 `<style>` 内的 CSS 由插件自己的轻量词法器着色，包含带 Volt 表达式的脚本块。
 - 周围的 HTML：标签名、属性名、属性值、HTML 注释。
 - `{% verbatim %}…{% endverbatim %}` 内部不再按 Volt 解析（同时兼容旧式 `{% raw %}`）。
 - 支持 `{%- … -%}` / `{{- … -}}` 空白控制写法。
@@ -233,7 +235,7 @@ This project is not affiliated with the Phalcon project. Volt is Phalcon's templ
 
 ### 下载
 
-- **签名安装包（推荐）**：[voltlang.volt-0.1.1.oiplugin](https://github.com/wolftail/openidea-volt/releases/download/v0.1.1/voltlang.volt-0.1.1.oiplugin)
+- **签名安装包（推荐）**：[voltlang.volt-0.2.0.oiplugin](https://github.com/wolftail/openidea-volt/releases/download/v0.2.0/voltlang.volt-0.2.0.oiplugin)
 - **GitHub 自动构建产物（未签名）**：在 [Build plugin](https://github.com/wolftail/openidea-volt/actions/workflows/build-plugin.yml) 的最近一次运行中下载 `voltlang.volt` artifact；artifacts 需要登录 GitHub，解压后得到 `voltlang.volt-<version>-unsigned.oiplugin`。
 
 签名包由发布者密钥 `voltlang` 签名，市场安装和手动安装都推荐使用它。自动构建产物适合验证 GitHub 上的源码能否独立构建，安装时 IDE 会提示包未签名。
@@ -246,7 +248,7 @@ This project is not affiliated with the Phalcon project. Volt is Phalcon's templ
 
 1. 打开 **设置 › 插件**。
 2. 点击齿轮菜单，选择 **从插件包文件安装…**。
-3. 选择 `voltlang.volt-0.1.1.oiplugin`。
+3. 选择 `voltlang.volt-0.2.0.oiplugin`。
 4. 如果 OpenIDEA 询问权限，按提示允许。插件本身不读写项目文件，只处理编辑器中的文本，因此不需要额外能力。
 
 也可以直接安装解开的文件夹：齿轮菜单 › **从磁盘安装插件…**，选择包含 `plugin.toml` 的目录。
@@ -298,7 +300,7 @@ cp target/wasm32-wasip2/release/openidea_plugin_volt.wasm dist/plugin.wasm
 ```sh
 cargo install --locked --git https://github.com/l0ng-ai/openidea --tag v0.1.57 ide-host --bin openidea-plugin
 openidea-plugin build
-openidea-plugin pack . --key publisher.key --publisher voltlang --out voltlang.volt-0.1.1.oiplugin
+openidea-plugin pack . --key publisher.key --publisher voltlang --out voltlang.volt-0.2.0.oiplugin
 ```
 
 `plugin.toml` 中的 `engines.openidea = "^1.20"` 与 SDK 标签 `v0.1.57` 对应。如果面向更旧的 OpenIDEA，请同时降低 `engines.openidea` 和 `Cargo.toml` 中的 SDK 标签。
@@ -324,7 +326,7 @@ samples/               # 示例模板
 - `include` / `extends` 的模板名目前不做跳转，也不会去读项目文件。
 - 表达式只做词法级检查，不做类型检查或语义分析；`{% set %}` 的变量在整篇文档中可见，不区分严格作用域。
 - 按 Phalcon 5.24 的标签集合校验；`{% cache %}` 仍作为兼容标签保留，`{% filter %}`、`{% while %}` 等 Twig 标签不会被建议。
-- HTML 高亮是轻量级的，不构建 DOM；`<script>` / `<style>` 内容按普通 HTML 处理，不注入 JavaScript/CSS 语言。
+- HTML 高亮是轻量级的，不构建 DOM。JavaScript/CSS 高亮是词法级的（关键字、字符串、注释、数字、CSS 属性），覆盖 `<script>` / `<style>` 内容，不处理内联 `style` 或事件属性。
 - 极长的文件（超过 256 KiB）会跳过语法 token/结构视图，超过 1 MiB 会跳过诊断，以保证编辑流畅。
 
 ### 许可证
