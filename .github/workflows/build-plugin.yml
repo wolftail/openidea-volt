@@ -1,0 +1,52 @@
+name: Build plugin
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+env:
+  OPENIDEA_VERSION: v0.1.57
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust with the WebAssembly target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip2
+
+      - name: Install the official plugin tool
+        run: |
+          curl -fsSL "https://github.com/l0ng-ai/openidea/releases/download/${OPENIDEA_VERSION}/openidea-plugin-linux-x86_64.gz" \
+            | gzip -dc > /tmp/openidea-plugin
+          chmod +x /tmp/openidea-plugin
+          /tmp/openidea-plugin --version
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build the WASM component
+        run: /tmp/openidea-plugin build
+
+      - name: Pack a downloadable plugin
+        run: |
+          VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' plugin.toml | head -1)"
+          /tmp/openidea-plugin pack --out "voltlang.volt-${VERSION}-unsigned.oiplugin"
+          echo "PACKAGE=voltlang.volt-${VERSION}-unsigned.oiplugin" >> "$GITHUB_ENV"
+
+      - name: Upload the plugin package
+        uses: actions/upload-artifact@v4
+        with:
+          name: voltlang.volt
+          path: |
+            ${{ env.PACKAGE }}
+            dist/plugin.wasm
+          if-no-files-found: error
