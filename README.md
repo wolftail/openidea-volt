@@ -1,5 +1,7 @@
 # Volt for OpenIDEA
 
+[![Build plugin](https://github.com/wolftail/openidea-volt/actions/workflows/build-plugin.yml/badge.svg)](https://github.com/wolftail/openidea-volt/actions/workflows/build-plugin.yml)
+
 为 [OpenIDEA](https://openidea.sh) 提供 **Phalcon Volt** 模板语言支持。Volt 是 Phalcon 框架的 PHP 模板引擎，文件通常以 `.volt` 结尾，由 HTML 与 `{% 标签 %}`、`{{ 表达式 }}`、`{# 注释 #}` 组成。
 
 这个插件用 Rust 编写、编译为沙箱化 WebAssembly 组件，通过 OpenIDEA 的 `syntax-provider`、`completion`、`hover`、`diagnostics` 和 `code-actions` 扩展点工作。
@@ -55,6 +57,13 @@
 ![Volt 诊断](https://raw.githubusercontent.com/wolftail/openidea-volt/main/docs/diagnostics.png)
 
 未闭合的 `block`/`if`、多余的 `endfor` 和未闭合的 `{{` 会显示红色波浪线，右上角显示问题数量。
+
+## 下载
+
+- **签名安装包（推荐）**：[voltlang.volt-0.1.0.oiplugin](https://github.com/wolftail/openidea-volt/releases/download/v0.1.0/voltlang.volt-0.1.0.oiplugin)
+- **GitHub 自动构建产物（未签名）**：在 [Build plugin](https://github.com/wolftail/openidea-volt/actions/workflows/build-plugin.yml) 的最近一次运行中下载 `voltlang.volt` artifact；artifacts 需要登录 GitHub，解压后得到 `voltlang.volt-<version>-unsigned.oiplugin`。
+
+签名包由发布者密钥 `voltlang` 签名，市场安装和手动安装都推荐使用它。自动构建产物适合验证 GitHub 上的源码能否独立构建，安装时 IDE 会提示包未签名。
 
 ## 安装
 
