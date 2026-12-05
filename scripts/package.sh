@@ -13,7 +13,7 @@ else
     rm -f "$NAME"
     zip -q -r "$NAME" \
         plugin.toml dist/plugin.wasm languages snippets icons icon.svg \
-        README.md LICENSE NOTICE third-party docs
+        README.md README.zh-CN.md LICENSE NOTICE third-party docs
 fi
 
 echo "Created $NAME"
