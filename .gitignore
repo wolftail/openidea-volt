@@ -4,3 +4,4 @@ target/
 *.oiplugin
 .cargo-home/
 .tools/
+.gh/
