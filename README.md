@@ -39,7 +39,7 @@ Problems appear as editor squiggles and in the **Problems** tool window:
 | --- | --- | --- |
 | `volt-unclosed-tag` | Error | An `{% if %}` and similar tags are missing their `{% endif %}`; offers an “insert missing end tag” quick fix |
 | `volt-unexpected-end-tag` | Error | An end tag has no matching open tag, or closes the wrong one |
-| `volt-unexpected-tag` | Error | `{% else %}`, `{% elseif %}`, `{% case %}` or `{% break %}` appear in the wrong block; an end tag has arguments |
+| `volt-unexpected-tag` | Error / Warning | `{% else %}`, `{% elseif %}` or `{% case %}` appears in the wrong block, or an end tag has arguments; `break`/`continue` outside a compatible block are warnings |
 | `volt-unterminated-delimiter` | Error | `{%`, `{{` or `{#` is never closed |
 | `volt-unterminated-string` | Error | A string literal is missing its closing quote |
 | `volt-unbalanced-bracket` | Error | `()`, `[]` or `{}` do not match inside a tag or expression |

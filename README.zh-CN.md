@@ -39,7 +39,7 @@
 | --- | --- | --- |
 | `volt-unclosed-tag` | Error | `{% if %}` 等标签缺少对应的 `{% endif %}`；提供“插入缺失结束标签”的快速修复 |
 | `volt-unexpected-end-tag` | Error | 多余的结束标签，或结束标签与开始标签不匹配 |
-| `volt-unexpected-tag` | Error | `{% else %}`、`{% elseif %}`、`{% case %}`、`{% break %}` 出现在错误的块中；结束标签带参数 |
+| `volt-unexpected-tag` | Error / Warning | `{% else %}`、`{% elseif %}`、`{% case %}` 出现在错误的块中，或结束标签带参数（Error）；`break`/`continue` 出现在不兼容的块中（Warning） |
 | `volt-unterminated-delimiter` | Error | `{%`、`{{`、`{#` 没有闭合 |
 | `volt-unterminated-string` | Error | 字符串缺少结束引号 |
 | `volt-unbalanced-bracket` | Error | 标签/表达式内的 `()`、`[]`、`{}` 不匹配 |
